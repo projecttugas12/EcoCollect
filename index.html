@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoCollect - Ubah Sampah Jadi Rupiah</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --primary-color: #10B981; /* Hijau Emerald Modern */
+            --primary-dark: #047857;
+            --accent-color: #F59E0B; /* Kuning Emas (Simbol Uang) */
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --bg-light: #F3F4F6;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* --- NAVBAR (Glassmorphism) --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px); /* Efek Buram Kaca */
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            color: var(--primary-color);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            font-size: 1rem;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-outline {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            background: transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* --- HERO SECTION --- */
+        header {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+            padding-top: 80px; /* Kompensasi Navbar Fixed */
+        }
+
+        .hero-text {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .hero-text h1 {
+            font-size: 3.5rem;
+            line-height: 1.2;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-text h1 span {
+            color: var(--primary-color);
+        }
+
+        .hero-text p {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        .hero-image {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hero-image img {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            /* Placeholder styling jika gambar tidak ada */
+            background-color: #ddd; 
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .stat-item h3 {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+        }
+
+        .stat-item p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* --- FEATURES SECTION (Kartu) --- */
+        .features {
+            padding: 5rem 5%;
+            background: var(--white);
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 3rem;
+            color: var(--text-dark);
+        }
+
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            width: 300px;
+            transition: transform 0.3s;
+            border: 1px solid #f0f0f0;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-color);
+        }
+
+        .icon-box {
+            width: 70px;
+            height: 70px;
+            background: #D1FAE5;
+            color: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 1.5rem auto;
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* --- RESPONSIVE MOBILE --- */
+        @media (max-width: 768px) {
+            nav {
+                padding: 1rem;
+            }
+            .nav-links, .auth-buttons {
+                display: none; /* Sederhana untuk demo, aslinya pakai hamburger menu */
+            }
+            header {
+                flex-direction: column-reverse;
+                text-align: center;
+                height: auto;
+                padding-bottom: 3rem;
+            }
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+            .hero-stats {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div href="index.html" class="logo">
+            <i class="fas fa-recycle"></i> EcoCollect
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="hargasampah.html">Harga Sampah</a></li>
+            <li><a href="lokasi.html">Lokasi Drop Point</a></li>
+            <li><a href="tentang.html">Tentang Kami</a></li>
+        </ul>
+        <div class="auth-buttons">
+            <a href="masukdaftar.html" class="btn btn-outline">Masuk</a>
+            <a href="masukdaftar.html" class="btn btn-primary">Daftar Sekarang</a>
+        </div>
+    </nav>
+
+    <header>
+        <div class="hero-text">
+            <h1>Ubah Sampah Jadi <br><span>Uang Tunai.</span></h1>
+            <p>
+                Platform daur ulang #1 dengan pembayaran instan. 
+                Cukup pilah sampahmu, setor ke Smart Bin terdekat, 
+                dan terima saldo ke E-Wallet detik itu juga.
+            </p>
+            <div style="margin-bottom: 20px;">
+                <a href="mulaisetor.html" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1rem;">
+                    <i class="fas fa-qrcode"></i> Mulai Setor Sampah
+                </a>
+            </div>
+            
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <h3>500+</h3>
+                    <p>Lokasi Smart Bin</p>
+                </div>
+                <div class="stat-item">
+                    <h3>10k+</h3>
+                    <p>Pengguna Aktif</p>
+                </div>
+                <div class="stat-item">
+                    <h3>Rp 2M+</h3>
+                    <p>Uang Tersalurkan</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <img src="https://i.pinimg.com/1200x/14/a1/ad/14a1ad90bbac6d2fe3a9721350b0cd6a.jpg" alt="Eco Illustration">
+        </div>
+    </header>
+
+    <section class="features">
+        <h2 class="section-title">Semudah 1-2-3</h2>
+        <div class="cards-container">
+            <div class="card">
+                <div class="icon-box">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3>1. Pilah</h3>
+                <p>Pisahkan botol plastik, kaleng, atau kardus di rumah Anda dengan mudah.</p>
+            </div>
+
+            <div class="card">
+                <div class="icon-box">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <h3>2. Scan & Setor</h3>
+                <p>Kunjungi EcoCollect Point terdekat, scan QR Code aplikasi, dan masukkan sampah.</p>
+            </div>
+
+            <div class="card">
+                <div class="icon-box">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h3>3. Cairkan</h3>
+                <p>Terima pembayaran instan ke saldo aplikasi dan tarik ke rekening/E-Wallet.</p>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>

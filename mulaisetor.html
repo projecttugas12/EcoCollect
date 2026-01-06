@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mulai Setor - EcoCollect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- GLOBAL VARIABLES --- */
+        :root {
+            --primary-color: #10B981;
+            --primary-dark: #047857;
+            --accent-yellow: #F59E0B;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --bg-light: #F3F4F6;
+            --white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); min-height: 100vh; }
+
+        /* --- NAVBAR SIMPLE (Mode Aplikasi) --- */
+        nav {
+            background: var(--white); padding: 1rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary-dark); text-decoration: none; display: flex; align-items: center; gap: 8px;}
+        
+        .user-profile {
+            display: flex; align-items: center; gap: 10px;
+            background: #ECFDF5; padding: 0.5rem 1rem; border-radius: 50px;
+            cursor: pointer; transition: 0.3s;
+        }
+        .user-profile:hover { background: #D1FAE5; }
+        .user-avatar { width: 35px; height: 35px; background: var(--primary-color); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; }
+        .user-name { font-size: 0.9rem; font-weight: 600; color: var(--primary-dark); }
+
+        /* --- MAIN LAYOUT --- */
+        .dashboard-container {
+            max-width: 1000px; margin: 2rem auto; padding: 0 1rem;
+            display: grid; grid-template-columns: 1fr 1.5fr; gap: 2rem;
+        }
+
+        /* --- LEFT PANEL: QR CARD --- */
+        .qr-card {
+            background: var(--white); border-radius: 20px; padding: 2rem;
+            text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 1px solid #e5e7eb; position: relative; overflow: hidden;
+        }
+        
+        .qr-status {
+            background: #ECFDF5; color: var(--primary-dark);
+            padding: 0.5rem 1.5rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
+            margin-bottom: 1.5rem; display: inline-flex; align-items: center; gap: 5px;
+        }
+        .pulse-dot { width: 8px; height: 8px; background: var(--primary-color); border-radius: 50%; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .qr-image {
+            width: 250px; height: 250px; margin-bottom: 1.5rem;
+            border: 2px dashed var(--primary-color); padding: 10px; border-radius: 15px;
+        }
+        .qr-image img { width: 100%; height: 100%; object-fit: contain; }
+
+        .qr-timer { font-size: 0.9rem; color: var(--text-light); margin-bottom: 1rem; }
+        .timer-count { color: var(--primary-dark); font-weight: 700; }
+
+        .refresh-btn {
+            background: transparent; border: none; color: var(--primary-color);
+            font-weight: 600; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; gap: 5px;
+        }
+        .refresh-btn:hover { text-decoration: underline; }
+
+        /* --- RIGHT PANEL: INFO & WALLET --- */
+        .info-panel { display: flex; flex-direction: column; gap: 1.5rem; }
+
+        /* Wallet Card */
+        .wallet-card {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            border-radius: 20px; padding: 2rem; color: white;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+            position: relative; overflow: hidden;
+        }
+        .wallet-card::before {
+            content: ''; position: absolute; right: -20px; top: -20px;
+            width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;
+        }
+        .wallet-label { font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem; }
+        .wallet-amount { font-size: 2.5rem; font-weight: 700; margin-bottom: 1.5rem; }
+        .wallet-actions { display: flex; gap: 1rem; }
+        .w-btn {
+            background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+            padding: 0.6rem 1.2rem; border-radius: 10px; color: white; text-decoration: none;
+            font-size: 0.9rem; backdrop-filter: blur(5px); transition: 0.3s;
+        }
+        .w-btn:hover { background: white; color: var(--primary-dark); }
+
+        /* Steps Card */
+        .steps-card {
+            background: var(--white); border-radius: 20px; padding: 2rem;
+            border: 1px solid #e5e7eb;
+        }
+        .steps-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--text-dark); }
+        
+        .step-item { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+        .step-item:last-child { margin-bottom: 0; }
+        
+        .step-num {
+            width: 30px; height: 30px; background: #ECFDF5; color: var(--primary-dark);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; flex-shrink: 0;
+        }
+        .step-text h4 { font-size: 1rem; margin-bottom: 0.2rem; }
+        .step-text p { font-size: 0.85rem; color: var(--text-light); }
+
+        /* Back Button */
+        .back-link {
+            display: inline-block; margin-top: 1rem; color: var(--text-light);
+            text-decoration: none; font-size: 0.9rem;
+        }
+        .back-link:hover { color: var(--primary-color); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-container { grid-template-columns: 1fr; }
+            .wallet-card { text-align: center; }
+            .wallet-actions { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">
+            <i class="fas fa-recycle"></i> EcoCollect
+        </a>
+        <div class="user-profile">
+            <div class="user-avatar">B</div>
+            <span class="user-name">Budi Santoso</span>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        
+        <div class="qr-card">
+            <div class="qr-status">
+                <div class="pulse-dot"></div> Siap Dipindai
+            </div>
+            
+            <h3>Scan di Smart Bin</h3>
+            <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 1.5rem;">Arahkan kode ini ke kamera mesin.</p>
+            
+            <div class="qr-image">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=EcoCollect-User-882199-Session-Active" alt="QR Code Setor">
+            </div>
+
+            <div class="qr-timer">
+                Kode berlaku selama: <span class="timer-count">04:59</span>
+            </div>
+            
+            <button class="refresh-btn">
+                <i class="fas fa-redo-alt"></i> Buat Kode Baru
+            </button>
+        </div>
+
+        <div class="info-panel">
+            
+            <div class="wallet-card">
+                <div class="wallet-label">Total Pendapatan Daur Ulang</div>
+                <div class="wallet-amount">Rp 54.200</div>
+                <div class="wallet-actions">
+                    <a href="#" class="w-btn"><i class="fas fa-wallet"></i> Tarik Dana</a>
+                    <a href="#" class="w-btn"><i class="fas fa-history"></i> Riwayat</a>
+                </div>
+            </div>
+
+            <div class="steps-card">
+                <h3 class="steps-title">Cara Penyetoran</h3>
+                
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-text">
+                        <h4>Scan QR Code</h4>
+                        <p>Pindai QR di samping pada layar pemindai Smart Bin.</p>
+                    </div>
+                </div>
+                
+                <div class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-text">
+                        <h4>Masukkan Sampah</h4>
+                        <p>Tunggu pintu terbuka, masukkan sampah satu per satu (Botol/Kaleng).</p>
+                    </div>
+                </div>
+
+                <div class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-text">
+                        <h4>Terima Saldo</h4>
+                        <p>Klik "Selesai" di layar mesin. Saldo akan masuk otomatis.</p>
+                    </div>
+                </div>
+            </div>
+
+            <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Kembali ke Beranda</a>
+        </div>
+
+    </div>
+
+    <script>
+        // Simulasi hitung mundur timer QR
+        let timeLeft = 299; // 5 menit dalam detik
+        const timerElement = document.querySelector('.timer-count');
+
+        setInterval(() => {
+            if(timeLeft <= 0) {
+                timerElement.innerHTML = "Kedaluwarsa";
+                timerElement.style.color = "red";
+            } else {
+                timeLeft--;
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                // Format 00:00
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                timerElement.innerHTML = `${minutes}:${seconds}`;
+            }
+        }, 1000);
+    </script>
+
+</body>
+</html>

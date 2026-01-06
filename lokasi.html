@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lokasi Drop Point - EcoCollect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- GLOBAL VARIABLES --- */
+        :root {
+            --primary-color: #10B981;
+            --primary-dark: #047857;
+            --secondary-bg: #D1FAE5;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --bg-light: #F3F4F6;
+            --white: #ffffff;
+            --status-open: #10B981; /* Hijau */
+            --status-full: #EF4444; /* Merah */
+            --status-warn: #F59E0B; /* Kuning */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); height: 100vh; display: flex; flex-direction: column; }
+
+        /* --- NAVBAR --- */
+        nav {
+            position: sticky; top: 0; width: 100%; padding: 1rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05); z-index: 1000; flex-shrink: 0;
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary-dark); display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: var(--text-dark); font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary-color); }
+        .auth-buttons { display: flex; gap: 1rem; }
+        .btn { padding: 0.6rem 1.5rem; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; transition: 0.3s; }
+        .btn-outline { border: 2px solid var(--primary-color); color: var(--primary-color); background: transparent; }
+        .btn-primary { background-color: var(--primary-color); color: var(--white); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
+        .btn:hover { transform: translateY(-2px); }
+
+        /* --- MAIN LAYOUT (SPLIT SCREEN) --- */
+        .locator-container {
+            display: flex;
+            flex: 1; /* Mengisi sisa tinggi layar */
+            overflow: hidden; /* Mencegah scroll ganda */
+            height: calc(100vh - 80px); /* Estimasi tinggi nav */
+        }
+
+        /* --- BAGIAN KIRI: PETA --- */
+        .map-section {
+            flex: 2; /* Mengambil 66% lebar layar */
+            background-color: #e5e7eb;
+            position: relative;
+        }
+        
+        /* Simulasi Peta menggunakan iframe OpenStreetMap */
+        .map-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            filter: grayscale(20%) contrast(1.1); /* Efek visual agar peta terlihat modern */
+        }
+
+        .map-overlay-info {
+            position: absolute; bottom: 20px; left: 20px;
+            background: white; padding: 10px 20px; border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-size: 0.9rem; font-weight: 600;
+        }
+
+        /* --- BAGIAN KANAN: DAFTAR LOKASI --- */
+        .list-section {
+            flex: 1; /* Mengambil 33% lebar layar */
+            background: var(--white);
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #e5e7eb;
+            min-width: 400px;
+        }
+
+        /* Search Header */
+        .list-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #f3f4f6;
+            background: white;
+            z-index: 10;
+        }
+        
+        .search-bar {
+            position: relative; margin-bottom: 1rem;
+        }
+        .search-bar input {
+            width: 100%; padding: 0.8rem 1rem 0.8rem 2.8rem;
+            border-radius: 10px; border: 1px solid #e5e7eb;
+            background: #F9FAFB; font-size: 0.95rem; outline: none;
+        }
+        .search-bar i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-light); }
+        
+        .filter-tags { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 5px; }
+        .tag {
+            padding: 0.4rem 1rem; background: white; border: 1px solid #e5e7eb;
+            border-radius: 20px; font-size: 0.8rem; cursor: pointer; white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .tag.active { background: var(--secondary-bg); color: var(--primary-dark); border-color: var(--secondary-bg); font-weight: 600; }
+        
+        /* List Items */
+        .locations-list {
+            flex: 1;
+            overflow-y: auto; /* Agar bisa discroll independen dari peta */
+            padding: 1rem;
+        }
+
+        .location-card {
+            background: white; border: 1px solid #f3f4f6; border-radius: 12px;
+            padding: 1.2rem; margin-bottom: 1rem; cursor: pointer;
+            transition: all 0.3s;
+            display: flex; gap: 1rem;
+        }
+
+        .location-card:hover {
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .loc-icon {
+            width: 50px; height: 50px; background: var(--secondary-bg);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: var(--primary-dark); font-size: 1.2rem; flex-shrink: 0;
+        }
+
+        .loc-details { flex: 1; }
+
+        .loc-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.3rem; }
+        .loc-name { font-weight: 700; font-size: 1rem; color: var(--text-dark); }
+        .loc-distance { font-size: 0.8rem; color: var(--text-light); background: #f3f4f6; padding: 2px 8px; border-radius: 4px; }
+
+        .loc-address { font-size: 0.8rem; color: var(--text-light); margin-bottom: 0.8rem; line-height: 1.4; }
+
+        /* Status Badges & IoT Indicators */
+        .loc-status { display: flex; align-items: center; gap: 1rem; font-size: 0.8rem; }
+        
+        .status-badge { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+        .status-badge.open { color: var(--status-open); }
+        .status-badge.full { color: var(--status-full); }
+        .status-badge.warn { color: var(--status-warn); }
+
+        .bin-capacity { flex: 1; display: flex; align-items: center; gap: 5px; }
+        .capacity-bar {
+            width: 60px; height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden;
+        }
+        .fill { height: 100%; border-radius: 3px; }
+
+        .action-btn {
+            display: inline-block; width: 100%; text-align: center;
+            margin-top: 1rem; padding: 0.6rem; border: 1px solid var(--primary-color);
+            border-radius: 8px; color: var(--primary-color); font-weight: 600;
+            font-size: 0.85rem; text-decoration: none; transition: 0.2s;
+        }
+        .action-btn:hover { background: var(--primary-color); color: white; }
+
+        /* --- RESPONSIVE MOBILE --- */
+        @media (max-width: 768px) {
+            .nav-links, .auth-buttons { display: none; }
+            .locator-container { flex-direction: column; height: auto; }
+            .map-section { height: 300px; order: 1; } /* Peta di atas */
+            .list-section { height: auto; order: 2; min-width: 100%; border-left: none; }
+            .locations-list { max-height: 500px; } /* Scrollable list di mobile */
+            body { height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">
+            <i class="fas fa-recycle"></i> EcoCollect
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="hargasampah.html">Harga Sampah</a></li>
+            <li><a href="lokasi.html" class="active">Lokasi Drop Point</a></li>
+            <li><a href="tentang.html">Tentang Kami</a></li>
+        </ul>
+        <div class="auth-buttons">
+            <a href="masukdaftar.html" class="btn btn-outline">Masuk</a>
+            <a href="masukdaftar.html" class="btn btn-primary">Daftar Sekarang</a>
+        </div>
+    </nav>
+
+    <div class="locator-container">
+        
+        <section class="map-section">
+            <iframe class="map-frame" src="https://www.openstreetmap.org/export/embed.html?bbox=106.8200%2C-6.1800%2C106.8300%2C-6.1700&amp;layer=mapnik" ></iframe>
+            
+            <div class="map-overlay-info">
+                <i class="fas fa-location-arrow" style="color: var(--primary-color);"></i> &nbsp;Menampilkan area sekitar Anda
+            </div>
+        </section>
+
+        <section class="list-section">
+            
+            <div class="list-header">
+                <h3>Cari Drop Point</h3>
+                <p style="font-size: 0.85rem; color: #6B7280; margin-bottom: 1rem;">Temukan Smart Bin terdekat dari lokasi Anda.</p>
+                
+                <div class="search-bar">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <input type="text" placeholder="Masukkan kecamatan atau kode pos...">
+                </div>
+
+                <div class="filter-tags">
+                    <div class="tag active">Terdekat</div>
+                    <div class="tag">Buka 24 Jam</div>
+                    <div class="tag">Khusus Elektronik</div>
+                    <div class="tag">Drive-Thru</div>
+                </div>
+            </div>
+
+            <div class="locations-list">
+
+                <div class="location-card">
+                    <div class="loc-icon">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
+                    <div class="loc-details">
+                        <div class="loc-header">
+                            <span class="loc-name">EcoStation Central Park</span>
+                            <span class="loc-distance">0.5 km</span>
+                        </div>
+                        <p class="loc-address">Jl. Letjen S. Parman No.28, Jakarta Barat (Lobby Utama)</p>
+                        
+                        <div class="loc-status">
+                            <span class="status-badge open">
+                                <i class="fas fa-circle" style="font-size: 8px;"></i> Buka
+                            </span>
+                            <div class="bin-capacity" title="Kapasitas Tong">
+                                <i class="fas fa-battery-half" style="color:#aaa;"></i>
+                                <div class="capacity-bar">
+                                    <div class="fill" style="width: 40%; background: var(--status-open);"></div>
+                                </div>
+                                <span style="font-size: 0.7rem;">40%</span>
+                            </div>
+                        </div>
+
+                        <a href="#" class="action-btn"><i class="fas fa-directions"></i> Petunjuk Arah</a>
+                    </div>
+                </div>
+
+                <div class="location-card">
+                    <div class="loc-icon">
+                        <i class="fas fa-charging-station"></i>
+                    </div>
+                    <div class="loc-details">
+                        <div class="loc-header">
+                            <span class="loc-name">SmartBin Stasiun Kota</span>
+                            <span class="loc-distance">1.2 km</span>
+                        </div>
+                        <p class="loc-address">Stasiun Jakarta Kota, Pintu Selatan, Jakarta Barat.</p>
+                        
+                        <div class="loc-status">
+                            <span class="status-badge warn">
+                                <i class="fas fa-circle" style="font-size: 8px;"></i> Hampir Penuh
+                            </span>
+                            <div class="bin-capacity">
+                                <i class="fas fa-battery-three-quarters" style="color:#aaa;"></i>
+                                <div class="capacity-bar">
+                                    <div class="fill" style="width: 85%; background: var(--status-warn);"></div>
+                                </div>
+                                <span style="font-size: 0.7rem;">85%</span>
+                            </div>
+                        </div>
+
+                        <a href="#" class="action-btn"><i class="fas fa-directions"></i> Petunjuk Arah</a>
+                    </div>
+                </div>
+
+                <div class="location-card" style="opacity: 0.7;">
+                    <div class="loc-icon">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <div class="loc-details">
+                        <div class="loc-header">
+                            <span class="loc-name">Depo Daur Ulang Melawai</span>
+                            <span class="loc-distance">3.4 km</span>
+                        </div>
+                        <p class="loc-address">Jl. Melawai Raya, Blok M, Jakarta Selatan.</p>
+                        
+                        <div class="loc-status">
+                            <span class="status-badge full">
+                                <i class="fas fa-times-circle"></i> Penuh / Tutup
+                            </span>
+                            <div class="bin-capacity">
+                                <i class="fas fa-battery-full" style="color:#aaa;"></i>
+                                <div class="capacity-bar">
+                                    <div class="fill" style="width: 100%; background: var(--status-full);"></div>
+                                </div>
+                                <span style="font-size: 0.7rem;">100%</span>
+                            </div>
+                        </div>
+
+                        <button class="action-btn" disabled style="background: #f3f4f6; border-color: #ddd; color: #999;">Tidak Tersedia</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+</body>
+</html>

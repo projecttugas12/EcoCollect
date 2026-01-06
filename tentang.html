@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tentang Kami - EcoCollect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- GLOBAL VARIABLES (Konsisten) --- */
+        :root {
+            --primary-color: #10B981;
+            --primary-dark: #047857;
+            --secondary-bg: #D1FAE5;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --bg-light: #F9FAFB;
+            --white: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--white); color: var(--text-dark); }
+
+        /* --- NAVBAR --- */
+        nav {
+            position: sticky; top: 0; width: 100%; padding: 1rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05); z-index: 1000;
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary-dark); display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: var(--text-dark); font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary-color); }
+        .auth-buttons { display: flex; gap: 1rem; }
+        .btn { padding: 0.6rem 1.5rem; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; transition: 0.3s; }
+        .btn-outline { border: 2px solid var(--primary-color); color: var(--primary-color); background: transparent; }
+        .btn-primary { background-color: var(--primary-color); color: var(--white); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
+        .btn:hover { transform: translateY(-2px); }
+
+        /* --- HERO SECTION (About) --- */
+        .about-hero {
+            text-align: center;
+            padding: 5rem 5%;
+            background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+        }
+        .about-hero h1 { font-size: 3rem; margin-bottom: 1rem; line-height: 1.2; }
+        .about-hero h1 span { color: var(--primary-color); }
+        .about-hero p { max-width: 700px; margin: 0 auto; color: var(--text-light); font-size: 1.1rem; }
+
+        /* --- STORY SECTION (Split Layout) --- */
+        .story-section {
+            display: flex; align-items: center; gap: 4rem; padding: 4rem 10%;
+        }
+        .story-image { flex: 1; position: relative; }
+        .story-image img {
+            width: 100%; border-radius: 20px;
+            box-shadow: 20px 20px 0px var(--secondary-bg); /* Aestetik Shadow */
+        }
+        .story-content { flex: 1; }
+        .story-content h2 { font-size: 2.2rem; margin-bottom: 1.5rem; position: relative; }
+        .story-content h2::after {
+            content: ''; position: absolute; left: 0; bottom: -10px;
+            width: 60px; height: 4px; background: var(--primary-color); border-radius: 2px;
+        }
+        .story-content p { margin-bottom: 1.5rem; color: var(--text-light); line-height: 1.8; }
+
+        /* --- VALUES SECTION (Grid) --- */
+        .values-section {
+            background-color: var(--bg-light);
+            padding: 5rem 10%;
+            text-align: center;
+        }
+        .values-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 3rem;
+        }
+        .value-card {
+            background: white; padding: 2rem; border-radius: 15px;
+            transition: transform 0.3s; border: 1px solid #f0f0f0;
+        }
+        .value-card:hover { transform: translateY(-10px); box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .value-icon {
+            width: 60px; height: 60px; background: var(--secondary-bg); color: var(--primary-dark);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin: 0 auto 1.5rem;
+        }
+
+        /* --- TEAM SECTION --- */
+        .team-section { padding: 5rem 10%; text-align: center; }
+        .team-grid {
+            display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap; margin-top: 3rem;
+        }
+        .team-member { text-align: center; }
+        .member-img {
+            width: 150px; height: 150px; border-radius: 50%; background-color: #ddd;
+            margin: 0 auto 1rem; overflow: hidden; border: 4px solid var(--secondary-bg);
+        }
+        .member-img img { width: 100%; height: 100%; object-fit: cover; }
+        .member-name { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.2rem; }
+        .member-role { color: var(--primary-color); font-size: 0.9rem; font-weight: 500; }
+
+        /* --- FOOTER CTA --- */
+        .cta-footer {
+            background: var(--primary-dark); color: white;
+            text-align: center; padding: 4rem 5%;
+            margin: 0 5% 5rem; border-radius: 20px;
+        }
+        .cta-footer h2 { font-size: 2rem; margin-bottom: 1rem; }
+        .cta-footer p { margin-bottom: 2rem; opacity: 0.9; }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .nav-links, .auth-buttons { display: none; }
+            .story-section { flex-direction: column; padding: 2rem 5%; }
+            .about-hero h1 { font-size: 2rem; }
+            .story-image img { box-shadow: 10px 10px 0px var(--secondary-bg); }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">
+            <i class="fas fa-recycle"></i> EcoCollect
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="hargasampah.html">Harga Sampah</a></li>
+            <li><a href="lokasi.html">Lokasi Drop Point</a></li>
+            <li><a href="tentang.html" class="active">Tentang Kami</a></li>
+        </ul>
+        <div class="auth-buttons">
+            <a href="masukdaftar.html" class="btn btn-outline">Masuk</a>
+            <a href="masukdaftar.html" class="btn btn-primary">Daftar Sekarang</a>
+        </div>
+    </nav>
+
+    <section class="about-hero">
+        <h1>Membangun Masa Depan <br><span>Tanpa Limbah.</span></h1>
+        <p>Kami percaya bahwa sampah bukan akhir dari sebuah produk, melainkan awal dari sumber daya baru yang berharga.</p>
+    </section>
+
+    <section class="story-section">
+        <div class="story-image">
+            <img src="https://i.pinimg.com/736x/ac/9b/48/ac9b482d12cc8a4b1ee15a34d1aa2902.jpg" alt="EcoCollect Team">
+        </div>
+        <div class="story-content">
+            <h2>Cerita Kami</h2>
+            <p>
+                Dimulai pada tahun 2024, EcoCollect lahir dari keprihatinan sederhana: Mengapa mendaur ulang sampah harus rumit dan memakan waktu?
+            </p>
+            <p>
+                Terinspirasi oleh teknologi <i>Reverse Vending Machine</i> di Eropa, kami mengembangkan sistem manajemen limbah terintegrasi pertama di Indonesia yang menghubungkan rumah tangga langsung dengan industri daur ulang melalui teknologi IoT.
+            </p>
+            <p>
+                Visi kami adalah menciptakan "Ekonomi Sirkular" di mana setiap botol plastik atau lembar kardus memiliki nilai tukar instan, mendorong masyarakat untuk berpartisipasi aktif dalam menjaga bumi.
+            </p>
+        </div>
+    </section>
+
+    <section class="values-section">
+        <h2 style="font-size: 2rem; margin-bottom: 1rem;">Nilai Inti Kami</h2>
+        <div class="values-grid">
+            <div class="value-card">
+                <div class="value-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                <h3>Transparansi</h3>
+                <p style="color:var(--text-light); font-size:0.9rem;">Harga sampah yang jujur, terbuka, dan mengikuti standar pasar global secara real-time.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon"><i class="fas fa-network-wired"></i></div>
+                <h3>Teknologi</h3>
+                <p style="color:var(--text-light); font-size:0.9rem;">Memanfaatkan IoT dan AI untuk efisiensi pengumpulan dan validasi jenis sampah otomatis.</p>
+            </div>
+            <div class="value-card">
+                <div class="value-icon"><i class="fas fa-leaf"></i></div>
+                <h3>Keberlanjutan</h3>
+                <p style="color:var(--text-light); font-size:0.9rem;">Setiap langkah yang kami ambil bertujuan untuk mengurangi jejak karbon dan tumpukan TPA.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="team-section">
+        <h2 style="font-size: 2rem; margin-bottom: 3rem;">Tim Di Balik Layar</h2>
+        <div class="team-grid">
+            <div class="team-member">
+                <div class="member-img">
+                    <img src="https://i.pinimg.com/1200x/7c/f1/c3/7cf1c33f3587f26dc09851087a55a1ec.jpg" alt="CEO">
+                </div>
+                <h3 class="member-name">Trevor Michael</h3>
+                <p class="member-role">Founder & CEO</p>
+            </div>
+            <div class="team-member">
+                <div class="member-img">
+                    <img src="https://i.pinimg.com/1200x/f4/d2/ba/f4d2ba04f9c8af5a60bbce025b454139.jpg" alt="CTO">
+                </div>
+                <h3 class="member-name">Big Smoke</h3>
+                <p class="member-role">Head of Sustainability</p>
+            </div>
+            <div class="team-member">
+                <div class="member-img">
+                    <img src="https://i.pinimg.com/1200x/21/d5/37/21d537cccd80711a5ef3670ab1a72245.jpg" alt="COO">
+                </div>
+                <h3 class="member-name">Clark Jhonson</h3>
+                <p class="member-role">Operations Manager</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-footer">
+        <h2>Siap Menjadi Pahlawan Lingkungan?</h2>
+        <p>Bergabunglah dengan 10.000+ pengguna lainnya dan mulai hasilkan uang dari sampahmu hari ini.</p>
+        <a href="#" class="btn" style="background: white; color: var(--primary-dark);">Download Aplikasi</a>
+    </section>
+
+</body>
+</html>

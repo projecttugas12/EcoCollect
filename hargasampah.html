@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harga Sampah Terkini - EcoCollect</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- GLOBAL & VARIABLES (Sama dengan Halaman Utama) --- */
+        :root {
+            --primary-color: #10B981;
+            --primary-dark: #047857;
+            --secondary-bg: #D1FAE5;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --bg-light: #F9FAFB;
+            --white: #ffffff;
+            --red-trend: #EF4444;
+            --green-trend: #10B981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { background-color: var(--bg-light); color: var(--text-dark); }
+
+        /* --- NAVBAR STYLE (Copy dari sebelumnya agar konsisten) --- */
+        nav {
+            position: sticky; top: 0; width: 100%; padding: 1rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05); z-index: 1000;
+        }
+        .logo { font-size: 1.5rem; font-weight: 700; color: var(--primary-dark); display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .nav-links { display: flex; list-style: none; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: var(--text-dark); font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary-color); }
+        .auth-buttons { display: flex; gap: 1rem; }
+        .btn { padding: 0.6rem 1.5rem; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; transition: 0.3s; }
+        .btn-outline { border: 2px solid var(--primary-color); color: var(--primary-color); background: transparent; }
+        .btn-primary { background-color: var(--primary-color); color: var(--white); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
+        .btn:hover { transform: translateY(-2px); }
+
+        /* --- PAGE HEADER SECTION --- */
+        .price-header {
+            text-align: center;
+            padding: 3rem 5% 2rem;
+            background: linear-gradient(180deg, #ecfdf5 0%, #F9FAFB 100%);
+        }
+        .price-header h1 { font-size: 2.5rem; color: var(--text-dark); margin-bottom: 0.5rem; }
+        .price-header p { color: var(--text-light); font-size: 1rem; }
+        .last-updated {
+            display: inline-block; background: #fff; padding: 0.3rem 1rem;
+            border-radius: 20px; font-size: 0.8rem; color: var(--primary-dark);
+            margin-top: 1rem; border: 1px solid var(--secondary-bg);
+        }
+
+        /* --- SEARCH & FILTER BAR --- */
+        .controls-container {
+            padding: 0 5%;
+            margin-bottom: 3rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .search-box {
+            position: relative; width: 100%; max-width: 500px;
+        }
+        .search-box input {
+            width: 100%; padding: 1rem 1rem 1rem 3rem;
+            border-radius: 50px; border: 1px solid #e5e7eb;
+            font-size: 1rem; outline: none; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+        .search-box input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+        .search-box i { position: absolute; left: 1.2rem; top: 50%; transform: translateY(-50%); color: var(--text-light); }
+
+        .category-tabs {
+            display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center;
+        }
+        .cat-btn {
+            padding: 0.5rem 1.2rem; border-radius: 20px; border: 1px solid #e5e7eb;
+            background: white; color: var(--text-light); cursor: pointer;
+            font-weight: 500; transition: all 0.3s;
+        }
+        .cat-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
+        .cat-btn.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+
+        /* --- PRICING GRID --- */
+        .price-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem; padding: 0 5% 5rem;
+        }
+
+        .price-card {
+            background: var(--white); border-radius: 16px; padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid #f3f4f6;
+            transition: transform 0.3s, box-shadow 0.3s; position: relative; overflow: hidden;
+        }
+        .price-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); border-color: var(--secondary-bg); }
+
+        .card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; }
+        .item-icon {
+            width: 50px; height: 50px; background: var(--secondary-bg);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: var(--primary-dark);
+        }
+        .trend-badge {
+            font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 6px; display: flex; align-items: center; gap: 4px;
+        }
+        .trend-up { background: #ECFDF5; color: var(--green-trend); }
+        .trend-down { background: #FEF2F2; color: var(--red-trend); }
+
+        .item-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-dark); }
+        .item-category { font-size: 0.8rem; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; }
+        
+        .price-tag { font-size: 1.5rem; font-weight: 700; color: var(--primary-color); }
+        .price-unit { font-size: 0.9rem; color: var(--text-light); font-weight: 400; }
+
+        .action-area { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed #e5e7eb; }
+        .btn-setor { width: 100%; display: block; text-align: center; padding: 0.8rem; background: var(--text-dark); color: white; border-radius: 10px; text-decoration: none; font-size: 0.9rem; transition: background 0.3s; }
+        .btn-setor:hover { background: var(--primary-color); }
+
+        /* Responsive Fixes */
+        @media (max-width: 768px) {
+            .nav-links, .auth-buttons { display: none; }
+            .price-header h1 { font-size: 2rem; }
+            .price-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo">
+            <i class="fas fa-recycle"></i> EcoCollect
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Beranda</a></li>
+            <li><a href="hargasampah.html" class="active">Harga Sampah</a></li>
+            <li><a href="lokasi.html">Lokasi Drop Point</a></li>
+            <li><a href="tentang.html">Tentang Kami</a></li>
+        </ul>
+        <div class="auth-buttons">
+            <a href="masukdaftar.html" class="btn btn-outline">Masuk</a>
+            <a href="masukdaftar.html" class="btn btn-primary">Daftar Sekarang</a>
+        </div>
+    </nav>
+
+    <section class="price-header">
+        <h1>Cek Harga Pasar Sampah</h1>
+        <p>Transparansi harga real-time agar Anda mendapatkan nilai terbaik.</p>
+        <span class="last-updated"><i class="far fa-clock"></i> Diperbarui: Hari ini, 09:00 WIB</span>
+    </section>
+
+    <section class="controls-container">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Cari jenis sampah (misal: kardus, botol)...">
+        </div>
+
+        <div class="category-tabs">
+            <button class="cat-btn active">Semua</button>
+            <button class="cat-btn">Plastik</button>
+            <button class="cat-btn">Kertas</button>
+            <button class="cat-btn">Logam</button>
+            <button class="cat-btn">Kaca</button>
+            <button class="cat-btn">Elektronik</button>
+        </div>
+    </section>
+
+    <section class="price-grid">
+
+        <article class="price-card">
+            <div class="card-header">
+                <div class="item-icon">
+                    <i class="fas fa-wine-bottle"></i>
+                </div>
+                <div class="trend-badge trend-up">
+                    <i class="fas fa-arrow-up"></i> 5%
+                </div>
+            </div>
+            <div class="item-category">Plastik</div>
+            <h3 class="item-name">Botol PET Bening</h3>
+            <div class="price-tag">Rp 4.500 <span class="price-unit">/kg</span></div>
+            <div class="action-area">
+                <a href="#" class="btn-setor">Setor Sekarang</a>
+            </div>
+        </article>
+
+        <article class="price-card">
+            <div class="card-header">
+                <div class="item-icon">
+                    <i class="fas fa-beer"></i>
+                </div>
+                <div class="trend-badge trend-up">
+                    <i class="fas fa-arrow-up"></i> 2.1%
+                </div>
+            </div>
+            <div class="item-category">Logam / Aluminium</div>
+            <h3 class="item-name">Kaleng Minuman</h3>
+            <div class="price-tag">Rp 13.000 <span class="price-unit">/kg</span></div>
+            <div class="action-area">
+                <a href="#" class="btn-setor">Setor Sekarang</a>
+            </div>
+        </article>
+
+        <article class="price-card">
+            <div class="card-header">
+                <div class="item-icon">
+                    <i class="fas fa-box-open"></i>
+                </div>
+                <div class="trend-badge trend-down">
+                    <i class="fas fa-arrow-down"></i> 1%
+                </div>
+            </div>
+            <div class="item-category">Kertas</div>
+            <h3 class="item-name">Kardus Bekas</h3>
+            <div class="price-tag">Rp 2.800 <span class="price-unit">/kg</span></div>
+            <div class="action-area">
+                <a href="#" class="btn-setor">Setor Sekarang</a>
+            </div>
+        </article>
+
+        <article class="price-card">
+            <div class="card-header">
+                <div class="item-icon">
+                    <i class="fas fa-newspaper"></i>
+                </div>
+                <div class="trend-badge trend-up">
+                    <i class="fas fa-arrow-up"></i> 0.5%
+                </div>
+            </div>
+            <div class="item-category">Kertas</div>
+            <h3 class="item-name">Koran / Majalah</h3>
+            <div class="price-tag">Rp 3.500 <span class="price-unit">/kg</span></div>
+            <div class="action-area">
+                <a href="#" class="btn-setor">Setor Sekarang</a>
+            </div>
+        </article>
+
+        <article class="price-card">
+            <div class="card-header">
+                <div class="item-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <div class="trend-badge trend-up">
+                    <i class="fas fa-arrow-up"></i> 10%
+                </div>
+            </div>
+            <div class="item-category">E-Waste</div>
+            <h3 class="item-name">Smartphone Rusak</h3>
+            <div class="price-tag">Rp 25.000 <span class="price-unit">/unit</span></div>
+            <div class="action-area">
+                <a href="#" class="btn-setor">Setor Sekarang</a>
+            </div>
+        </article>
+
+        <article class="price-card">
+            <div class="card-header">
+                <div class="item-icon">
+                    <i class="fas fa-glass-whiskey"></i>
+                </div>
+                <div class="trend-badge trend-down">
+                    <i class="fas fa-minus"></i> Stabil
+                </div>
+            </div>
+            <div class="item-category">Kaca</div>
+            <h3 class="item-name">Botol Kaca Sirup</h3>
+            <div class="price-tag">Rp 500 <span class="price-unit">/botol</span></div>
+            <div class="action-area">
+                <a href="#" class="btn-setor">Setor Sekarang</a>
+            </div>
+        </article>
+
+    </section>
+
+</body>
+</html>
